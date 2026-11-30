@@ -356,6 +356,38 @@ fn a_plain_copy_of_an_expansion_passes_its_sites_through() {
 }
 
 #[test]
+fn a_copy_of_several_pieces_keeps_each_ones_sites() {
+    // `inner` has two pieces, brought in by different calls.
+    let (mut provenance, outer, inner) = nested();
+    let whole = provenance
+        .get(expansion_id(inner))
+        .map(|e| e.text().to_owned())
+        .expect("added");
+    let copy = built(&[(
+        whole.as_str(),
+        Origin::Source {
+            from: span(inner, 0, 9),
+        },
+    )])
+    .expect("an expansion");
+    let copy = TextId::Expansion(provenance.add(copy).expect("added"));
+    assert_eq!(
+        provenance.sites(span(copy, 1, 3)),
+        [span(outer, 0, 6), span(MAIN, 40, 45)]
+    );
+    assert_eq!(provenance.sites(span(copy, 7, 8)), [span(MAIN, 12, 30)]);
+    assert_eq!(
+        provenance.sites(span(copy, 7, 8)),
+        provenance.sites(span(inner, 7, 8))
+    );
+    // A span that runs past its piece is cut at the piece's end.
+    assert_eq!(
+        provenance.sites(span(copy, 5, 9)),
+        [span(outer, 0, 6), span(MAIN, 40, 45)]
+    );
+}
+
+#[test]
 fn an_expansion_may_point_only_backwards_and_inside() {
     let mut provenance = Provenance::new();
     let itself = span(TextId::Expansion(ExpansionId::new(0)), 0, 1);
