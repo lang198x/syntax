@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.5](https://github.com/lang198x/syntax/compare/lang198x-syntax-v0.1.4...lang198x-syntax-v0.1.5) - 2026-11-30
+
+### Fixed
+
+- keep a span's place when sites follows a plain copy
+
 ## [0.1.4](https://github.com/lang198x/syntax/compare/lang198x-syntax-v0.1.3...lang198x-syntax-v0.1.4) - 2026-11-03
 
 ### Added
