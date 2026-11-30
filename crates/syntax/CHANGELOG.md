@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [0.1.5](https://github.com/lang198x/syntax/compare/lang198x-syntax-v0.1.4...lang198x-syntax-v0.1.5) - 2026-11-30
 
+`Provenance::sites` now keeps a span's place when it follows a plain copy,
+as `trace` already did. Before, a copy of several pieces of an earlier
+expansion gave every span in it the first piece's sites. Front ends that
+never copy an expansion of several pieces see no change.
+
 ### Fixed
 
 - keep a span's place when sites follows a plain copy
