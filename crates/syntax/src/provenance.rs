@@ -485,7 +485,7 @@ impl Provenance {
         let mut sites = Vec::new();
         let mut at = span;
         while let TextId::Expansion(id) = at.text() {
-            let Some((_, origin)) = self
+            let Some((piece, origin)) = self
                 .get(id)
                 .and_then(|expansion| expansion.piece_at(at.range().start()))
             else {
@@ -496,7 +496,14 @@ impl Provenance {
                     sites.push(site);
                     site
                 }
-                (None, Some(from)) => from,
+                // A plain copy keeps the span's place in the piece, since
+                // the text it was copied from may hold several pieces.
+                (None, Some(from)) => {
+                    let Some(next) = moved(at.range(), piece, from) else {
+                        break;
+                    };
+                    next
+                }
                 (None, None) => break,
             };
             at = next;
@@ -523,6 +530,20 @@ impl Provenance {
         let (piece, origin) = self.get(id)?.piece_at(range.start())?;
         piece.contains_range(range).then_some((piece, origin))
     }
+}
+
+/// `range`, which starts in `piece`, moved to the same place in `from`,
+/// the text `piece` was copied from, and cut at the piece's end.
+fn moved(range: TextRange, piece: TextRange, from: Span) -> Option<Span> {
+    let offset = range.start().checked_sub(piece.start())?;
+    let start = from.range().start().checked_add(offset)?;
+    let room = piece.end().checked_sub(range.start())?;
+    let len = if range.len() < room {
+        range.len()
+    } else {
+        room
+    };
+    Some(Span::new(from.text(), TextRange::at(start, len)?))
 }
 
 #[cfg(test)]
