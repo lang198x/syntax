@@ -34,7 +34,7 @@ own repository.
 
 ## Working here
 
-- Rust 1.99.1, pinned in `rust-toolchain.toml`. In sessions that set
+- Rust is pinned in `rust-toolchain.toml`. In sessions that set
   `RUSTUP_TOOLCHAIN`, run cargo with `env -u RUSTUP_TOOLCHAIN` so the pin
   applies.
 - Before pushing: `cargo fmt --all --check`,
